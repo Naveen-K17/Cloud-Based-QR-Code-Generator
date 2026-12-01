@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Each user can only access or modify QR files stored under their own UID folder
+    match /qr_codes/{userId}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.size < 5 * 1024 * 1024
+                            && (
+                              request.resource.contentType == 'image/png' ||
+                              request.resource.contentType == 'image/svg+xml'
+                            );
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny access to all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
