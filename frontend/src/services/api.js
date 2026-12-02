@@ -18,6 +18,9 @@ api.interceptors.request.use(async (config) => {
 });
 
 export function extractErrorMessage(error, fallback = "Something went wrong.") {
+  if (error?.code === "ERR_NETWORK" || error?.message === "Network Error") {
+    return `Cannot connect to the FastAPI backend at ${API_BASE_URL}. Double-click start-cloudqr.bat (or start uvicorn on port 8000) and try again.`;
+  }
   if (error?.response?.data?.detail) {
     const detail = error.response.data.detail;
     if (typeof detail === "string") return detail;
